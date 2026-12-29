@@ -36,6 +36,7 @@ progress{accent-color:#2e6494;height:7px;width:100%;margin-top:12px}progress:not
 .hint{font-size:.9rem;color:#385970;text-align:center;margin-top:20px;line-height:1.9}
 iframe{display:block;border:0;position:fixed;inset:0;width:100%;height:100%;background:white}
 @media(max-height:520px){h1{font-size:3.6rem;margin-bottom:15px}main{padding:18px}}
+#loadingNote{position:fixed;z-index:10;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#143954;color:white;padding:12px 20px;border-radius:24px;display:flex;gap:12px;align-items:center;max-width:94vw;width:max-content;font-size:15px;box-shadow:0 4px 20px #112f471e}#again{color:#ffec96;padding:0;font-size:inherit;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -45,7 +46,7 @@ iframe{display:block;border:0;position:fixed;inset:0;width:100%;height:100%;back
 <h1 lang="en">Portfolio</h1>
 <label for="secret">作品集访问码</label>
 <div class="field"><input type="password" id="secret" placeholder="请输入 6 位数字访问码" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" inputmode="numeric" enterkeyhint="go" maxlength="80" required aria-describedby="notice"><button id="reveal" type="button" aria-pressed="false">显示</button></div>
-<progress id="progress" aria-label="加载加密作品集" hidden value="0" max="1"></progress>
+<progress id="progress" aria-label="加载首页" hidden value="0" max="1"></progress>
 <p id="notice" role="status" aria-live="polite"></p>
 <button id="unlock" type="submit">打开作品集</button>
 <p class="hint">访问码只在你的浏览器内使用。<br>刷新或关闭此页即可重新锁定。</p>
@@ -53,180 +54,400 @@ iframe{display:block;border:0;position:fixed;inset:0;width:100%;height:100%;back
 </main>
 <noscript>请用已启用 JavaScript 的浏览器打开此文件。</noscript>
 
+<div id="loadingNote" hidden><span id="loadingStatus" role="status" aria-live="polite"></span><button type="button" id="again" hidden>重试</button></div>
 <script>
-'use strict';
-const byId=id=>document.getElementById(id)
-const field=byId('secret'),button=byId('unlock'),notice=byId('notice'),gate=byId('gate'),reveal=byId('reveal')
-const encode=new TextEncoder(),decode=new TextDecoder()
-const pages=new Map(),urls=new Map()
-let view=null,current=''
+'use strict'
+const boot={"salt":"6a3cf979d1a49bb8a441d90faf1fed30","first":[[["pack-eacfc10c029cad95.bin",383445]],[["pack-811512c30a7a2a63.bin",394292]],[["pack-409bbaacce3fd5d3.bin",499026]]]}
+const $=id=>document.getElementById(id)
+const field=$('secret'),unlock=$('unlock'),notice=$('notice'),gate=$('gate'),reveal=$('reveal'),bar=$('progress')
+const banner=$('loadingNote'),message=$('loadingStatus'),again=$('again')
+const enc=new TextEncoder(),dec=new TextDecoder()
+const salt=Uint8Array.from(boot.salt.match(/../g),b=>parseInt(b,16))
+const mime={jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',webp:'image/webp',pdf:'application/pdf',mp4:'video/mp4',woff2:'font/woff2',js:'text/javascript',css:'text/css',txt:'text/plain'}
+let active=null,view=null,current='',version=0,routeId=0,activity=0,timer,observer
+let warm=[],downloaded=0
+const total=boot.first.flat().reduce((s,p)=>s+p[1],0)
 function showKey(on){
  field.type=on?'text':'password'
  reveal.textContent=on?'隐藏':'显示'
  reveal.setAttribute('aria-pressed',String(on))
 }
 reveal.onclick=()=>showKey(field.type==='password')
-const packs=[["pack-3ee3aed32a2b14bd.bin",1048576],["pack-d41a310a8afa7d48.bin",1048576],["pack-517e5b6688998634.bin",1048576],["pack-fbf07a3681a54ebc.bin",1048576],["pack-3ac0772878ce418c.bin",1048576],["pack-72db32e626990cc7.bin",1048576],["pack-11d785bb47e23673.bin",1048576],["pack-e39d344dc6bccfae.bin",1048576],["pack-4fd7878775cbb6a2.bin",1048576],["pack-cba8a4f2b386b7d7.bin",1048576],["pack-4266ea634fb803e2.bin",1048576],["pack-bfd1241ffecd3f39.bin",1048576],["pack-4dd701c36a772bca.bin",1048576],["pack-265ac557db3b9d72.bin",1048576],["pack-1f95d83fee032f1a.bin",1048576],["pack-8272eea4ba0a8895.bin",1048576],["pack-b42b09f6ed55398b.bin",1048576],["pack-dce553f9f80f657b.bin",1048576],["pack-d9c1bd90fd3f9dd9.bin",1048576],["pack-d9b526f495238a63.bin",1048576],["pack-369296484fcdcd74.bin",1048576],["pack-77d8f1745068875a.bin",1048576],["pack-8bb28ad58402960b.bin",1048576],["pack-e6bdb1ce60425f89.bin",1048576],["pack-2e7a73f17c5e423b.bin",1048576],["pack-69a3b4e164cae14b.bin",156198]]
-const bytesTotal=26370598
-const progress=byId("progress")
-let complete, pending=new Map(), lockVersion=0
-async function loadPacks(){
- if(complete)return complete
- let i=0,ready=0,networkError=false
- function report(){progress.value=ready/bytesTotal;button.textContent="正在加载作品集 "+Math.floor(progress.value*100)+"%"}
- progress.hidden=false;report()
+function ticket(){
+ const t=location.hash.slice(1)
+ return /^[A-Za-z0-9]{24}$/.test(t)?t:''
+}
+function progress(){
+ bar.value=downloaded/total
+ if(unlock.disabled&&ticket())unlock.textContent=downloaded>=total?'正在本机解密…':'正在加载首页 '+Math.floor(bar.value*100)+'%'
+}
+function note(s,retry,ms=0){
+ const n=++activity
+ clearTimeout(timer)
+ message.textContent=s
+ again.textContent='重试'
+ again.hidden=!retry;again.onclick=retry||null
+ banner.hidden=!s
+ if(ms)timer=setTimeout(()=>{if(n===activity)note('')},ms)
+ return n
+}
+function busy(label){
+ const id=note(label)
+ return {done(){if(activity===id)note('')},fail(retry){if(activity===id)note('加载未完成，请检查网络。',retry)}}
+}
+async function fetchChunk([name,len],signal){
+ if(!/^pack-[a-f0-9]{16}\.bin$/.test(name))throw Error('data')
+ for(let i=0;i<3;i++){
+  if(signal?.aborted)throw Error('closed')
+  const ctl=new AbortController(),abort=()=>ctl.abort()
+  const timeout=setTimeout(abort,20000)
+  signal?.addEventListener('abort',abort,{once:true})
+  try{
+   const res=await fetch(name,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctl.signal,cache:i?'reload':'default'})
+   if(!res.ok)throw Error('network')
+   const b=new Uint8Array(await res.arrayBuffer())
+   if(b.length!==len)throw Error('network')
+   const h=new Uint8Array(await crypto.subtle.digest('SHA-256',b))
+   if(name!=='pack-'+Array.from(h.slice(0,8),v=>v.toString(16).padStart(2,'0')).join('')+'.bin')throw Error('network')
+   return b
+  }catch(e){
+   if(i===2||signal?.aborted)throw Error('network')
+  }finally{clearTimeout(timeout);signal?.removeEventListener('abort',abort)}
+  await new Promise(r=>setTimeout(r,300*(i+1)))
+ }
+}
+async function fetchGroup(parts,signal,onChunk){
+ if(parts.length===1){
+  const b=await fetchChunk(parts[0],signal)
+  onChunk?.(b.length)
+  return b
+ }
+ let index=0,offset=0
+ const layout=parts.map(p=>{const n=offset;offset+=p[1];return n})
+ const b=new Uint8Array(offset)
  async function worker(){
-  while(i<packs.length&&!networkError){
-   const [url,n]=packs[i++]
-   if(!pending.has(url)){
-    for(let attempt=0;attempt<3;attempt++){
-     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),28000)
-     try{
-      const r=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",signal:controller.signal,cache:attempt?"reload":"default"})
-      if(!r.ok)throw Error("network")
-      const b=new Uint8Array(await r.arrayBuffer())
-      if(b.length!==n)throw Error("incomplete")
-      pending.set(url,b);break
-     }catch(e){if(attempt===2){networkError=true;return}}finally{clearTimeout(timer)}
-     await new Promise(resolve=>setTimeout(resolve,500*(1+attempt)))
-    }
-   }
-   ready+=n;report()
+  while(index<parts.length){
+   const i=index++,chunk=await fetchChunk(parts[i],signal)
+   b.set(chunk,layout[i]);onChunk?.(chunk.length)
   }
  }
- await Promise.all([worker(),worker(),worker(),worker()])
- progress.hidden=true
- if(networkError)throw Error("network")
- const out=new Uint8Array(bytesTotal);let offset=0
- for(const [name,n] of packs){out.set(pending.get(name),offset);offset+=n}
- pending.clear()
- const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",out)),b=>b.toString(16).padStart(2,"0")).join("")
- if(hash!=="b6927698401cd5fd7033649bcd2a57cc87efbd220f7c575e9e72622beaee4c08")throw Error("network")
- complete=out;return complete
+ await Promise.all(Array.from({length:Math.min(4,parts.length)},worker))
+ return b
 }
-const mime={jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',webp:'image/webp',pdf:'application/pdf',mp4:'video/mp4',woff2:'font/woff2',js:'text/javascript',css:'text/css',txt:'text/plain'}
-function resource(name,bytes){
- const kind=mime[name.split('.').pop()]
- if(!kind)throw Error('file')
- urls.set(name,URL.createObjectURL(new Blob([bytes],{type:kind})))
+let preview
+function prefetchHome(){
+ if(!ticket()||!window.crypto?.subtle)return
+ if(!preview)preview=new AbortController()
+ const now=version
+ boot.first.forEach((parts,id)=>{
+  if(!warm[id])warm[id]=fetchGroup(parts,preview.signal).then(b=>{
+   if(now===version){downloaded+=b.length;progress()}
+   return b
+  }).catch(()=>{if(now===version)warm[id]=null;return null})
+ })
 }
-function readAll(raw){
- const sz=new DataView(raw.buffer).getUint32(0)
- let i=4+sz,css
- const meta=JSON.parse(decode.decode(raw.subarray(4,i)))
- for(const [name,n] of meta){
-  const bytes=raw.subarray(i,i+n)
-  i+=n
-  if(name.endsWith('.html'))pages.set(name,decode.decode(bytes))
-  else if(name==='style.css')css=decode.decode(bytes)
-  else resource(name,bytes)
+function checkSession(s){if(!s||active!==s||s.ctrl.signal.aborted)throw Error('closed')}
+function asset(s,f,bytes){
+ const kind=mime[f.split('.').pop()]
+ if(!kind)throw Error('format')
+ s.urls.set(f,URL.createObjectURL(new Blob([bytes],{type:kind})))
+}
+async function unpack(s,id,block){
+ if(!block)throw Error('network')
+ checkSession(s)
+ const b=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:block.subarray(0,12),additionalData:enc.encode('folio-4/'+id),tagLength:128},s.key,block.subarray(12)))
+ try{
+  checkSession(s)
+  let i=4+new DataView(b.buffer).getUint32(0)
+  const [entries,map]=JSON.parse(dec.decode(b.subarray(4,i)))
+  if(id===0){
+   s.map=map
+   map.forEach((item,k)=>{if(item)for(const f of item[0])s.lookup.set(f,k)})
+  }
+  let css
+  for(const [name,n] of entries){
+   const bytes=b.subarray(i,i+n)
+   if(bytes.length!==n)throw Error('format')
+   i+=n
+   if(name.endsWith('.html'))s.pages.set(name,dec.decode(bytes))
+   else if(name==='style.css')css=dec.decode(bytes)
+   else asset(s,name,bytes)
+  }
+  if(i!==b.length)throw Error('format')
+  if(css)asset(s,'style.css',css.replace(/url\((assets\/[^)]+)\)/g,(_,f)=>'url('+s.urls.get(f)+')'))
+  s.ready.add(id)
+ }finally{b.fill(0)}
+}
+async function ensure(s,name,onProgress){
+ checkSession(s)
+ if(s.pages.has(name)||s.urls.has(name))return
+ const id=s.lookup.get(name)
+ if(!id)throw Error('missing')
+ if(s.pending.has(id))return s.pending.get(id)
+ const parts=s.map[id][1]
+ let done=0
+ const length=parts.reduce((n,p)=>n+p[1],0)
+ const work=fetchGroup(parts,s.ctrl.signal,n=>{done+=n;onProgress?.(done/length)}).then(b=>unpack(s,id,b)).finally(()=>s.pending.delete(id))
+ s.pending.set(id,work)
+ return work
+}
+function forget(){
+ const s=active;active=null
+ observer?.disconnect();observer=null
+ s?.ctrl.abort()
+ if(view)view.remove()
+ view=null;current='';routeId++
+ if(s){
+  for(const u of s.urls.values())URL.revokeObjectURL(u)
+  s.urls.clear();s.pages.clear();s.pending.clear();s.key=null
  }
- if(i!==raw.length||!pages.has('index.html'))throw Error('incomplete')
- resource('style.css',css.replace(/url\((assets\/[^)]+)\)/g,(_,f)=>'url('+urls.get(f)+')'))
+ gate.hidden=false
+ note('')
 }
+function lock(){
+ version++
+ field.value='';showKey(false);forget()
+ preview?.abort();preview=null;warm=[];downloaded=0
+ unlock.disabled=false;bar.hidden=true;unlock.textContent='打开作品集'
+}
+function init(){
+ const missing=!ticket()
+ field.disabled=missing;reveal.disabled=missing;unlock.disabled=missing
+ notice.textContent=missing?'链接不完整。请复制包含 # 和后续字符的完整投递链接，在浏览器中打开。':''
+ if(!missing)prefetchHome()
+}
+window.addEventListener('pagehide',lock)
+window.addEventListener('pageshow',e=>{if(e.persisted){lock();init()}})
+window.addEventListener('hashchange',()=>{lock();init()})
+window.addEventListener('popstate',e=>{if(view&&ticket())navigate(e.state?.file||'index.html',e.state?.id||'')})
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault()
+ if(unlock.disabled||!ticket())return
+ if(!window.crypto?.subtle){notice.textContent='请用新版 Edge、Chrome 或 Safari 打开此链接。';return}
+ const code=field.value.normalize('NFKC').replace(/[\s\u200b\u2010-\u2015-]/g,'')
+ if(!/^[0-9]{6}$/.test(code)){notice.textContent='请输入 6 位数字访问码。';return}
+ const now=version,secret=ticket()+':'+code
+ notice.textContent='';unlock.disabled=true;showKey(false);field.value=''
+ bar.hidden=false;prefetchHome();progress()
+ const first=warm.slice()
+ try{
+  const base=await crypto.subtle.importKey('raw',enc.encode(secret),'PBKDF2',false,['deriveKey'])
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])
+  if(now!==version)return
+  const s=active={key,urls:new Map(),pages:new Map(),lookup:new Map(),pending:new Map(),ready:new Set(),ctrl:new AbortController()}
+  await unpack(s,0,await first[0])
+  await Promise.all(first.slice(1).map(async (p,i)=>unpack(s,i+1,await p)))
+  checkSession(s)
+  try{history.replaceState({file:'index.html',id:''},'')}catch{}
+  await navigate('index.html')
+ }catch(e){
+  if(now!==version)return
+  forget()
+  notice.textContent=e.message==='network'?'网络有些慢，请重新输入访问码再试。':e.name==='OperationError'?'请确认投递链接和 6 位访问码是否正确。':'加载未完成，请刷新后重试。'
+  field.focus()
+ }finally{
+  if(now===version){bar.hidden=true;unlock.disabled=false;unlock.textContent='打开作品集'}
+ }
+})
+
+
 function scrollToItem(id){
- const doc=view?.contentDocument
- if(!doc)return
- const target=id?doc.getElementById(id):null
+ const d=view?.contentDocument
+ if(!d)return
+ const target=id?d.getElementById(id):null
  if(target&&id!=='home')target.scrollIntoView()
  else view.contentWindow.scrollTo(0,0)
 }
-function navigate(file,id='',push=false){
- if(!pages.has(file))return
- const same=view&&file===current
- if(push)try{history.pushState({file,id},'')}catch{}
- if(same){scrollToItem(id);return}
- current=file
- const html=pages.get(file).replace(/\b(src|poster|href)="([^"]+)"/g,(tag,att,v)=>{
-  if(urls.has(v))return att+'="'+urls.get(v)+'"'
-  const [next,at]=v.split('#')
-  if(att==='href'&&(pages.has(next)||v.startsWith('#')))return 'href="#'+(at||'home')+'" data-local-route="'+v+'"'
-  return tag
+function markup(s,file){
+ const html=s.pages.get(file).replace(/\b(src|poster|href)="([^"]+)"/g,(tag,att,v)=>{
+  if(s.urls.has(v))return att+'="'+s.urls.get(v)+'"'
+  const next=v.split('#')[0]
+  if(att==='href'&&(v.startsWith('#')||next.endsWith('.html')&&(s.pages.has(next)||s.lookup.has(next))))return 'href="#" data-route="'+v+'"'
+  if(!s.lookup.has(v))return tag
+  if(att==='href')return 'href="#" data-fhref="'+v+'"'
+  return 'data-f'+att+'="'+v+'"'
  })
- const frame=document.createElement('iframe')
- frame.setAttribute('title','个人作品集')
- frame.referrerPolicy='no-referrer'
- frame.addEventListener('load',()=>{
-  if(view!==frame)return
-  const doc=frame.contentDocument
-  doc.addEventListener('click',ev=>{
-   const a=ev.target.closest('a[data-local-route]')
-   if(!a||ev.defaultPrevented)return
-   ev.preventDefault()
-   const [name,anchor]=a.dataset.localRoute.split('#')
-   navigate(name||file,anchor||'',true)
-  })
-  if(id)scrollToItem(id)
-  frame.focus({preventScroll:true})
- },{once:true})
- frame.srcdoc=html
- const old=view
- view=frame
- if(old)old.replaceWith(frame)
- else document.body.append(frame)
- gate.hidden=true
+ return html.replace(/<img\b[^>]*\bdata-fsrc="[^"]+"[^>]*>/g,tag=>{
+  const w=tag.match(/\bwidth="(\d+)"/)?.[1]||1,h=tag.match(/\bheight="(\d+)"/)?.[1]||1
+  const blank='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"/>'
+  return tag.replace('<img ','<img src="data:image/svg+xml,'+encodeURIComponent(blank)+'" ')
+ })
 }
-function closeView(){
- field.value=''
- showKey(false)
- if(view)view.remove()
- view=null;current=''
- for(const u of urls.values())URL.revokeObjectURL(u)
- pages.clear();urls.clear()
- gate.hidden=false
-}
-window.addEventListener('pagehide',()=>{lockVersion++;closeView()})
-window.addEventListener('pageshow',e=>{if(e.persisted)closeView()})
-window.addEventListener('popstate',e=>{if(view)navigate(e.state?.file||'index.html',e.state?.id||'')})
-function invitation(){
- const token=location.hash.slice(1)
- return /^[A-Za-z0-9]{24}$/.test(token)?token:''
-}
-function showInvitation(){
- const missing=!invitation()
- field.disabled=missing;reveal.disabled=missing;button.disabled=missing
- notice.textContent=missing?'链接不完整。请复制包含 # 和后续字符的完整投递链接，在浏览器中打开。':''
-}
-window.addEventListener('hashchange',()=>{lockVersion++;closeView();showInvitation()})
-showInvitation()
-byId('form').addEventListener('submit',async e=>{
- e.preventDefault()
- if(button.disabled)return
- if(!window.crypto?.subtle){
-  notice.textContent='请用新版 Edge、Chrome 或 Safari 打开此链接。'
-  return
- }
- const ticket=invitation()
- if(!ticket){showInvitation();return}
- const code=field.value.normalize('NFKC').replace(/[\s\u200b\u2010-\u2015-]/g,'').toUpperCase()
- if(!/^[0-9]{6}$/.test(code)){notice.textContent='请输入 6 位数字访问码。';return}
- notice.textContent=''
- button.textContent='正在本机解密…'
- button.disabled=true
- showKey(false)
- field.value=''
- let plain
- const version=lockVersion
+async function navigate(file,id='',push=false){
+ const s=active,serial=++routeId
+ if(!s||!s.pages.has(file)&&!s.lookup.has(file))return
+ const status=s.pages.has(file)?null:busy('正在打开页面…')
  try{
-  const packed=await loadPacks()
-  if(version!==lockVersion)return
-  button.textContent='正在本机解密…'
-  const base=await crypto.subtle.importKey('raw',encode.encode(ticket+':'+code),'PBKDF2',false,['deriveKey'])
-  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:packed.subarray(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])
-  plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:packed.subarray(16,28),tagLength:128},key,packed.subarray(28)))
-  if(version!==lockVersion)return
-  readAll(plain)
-  try{history.replaceState({file:'index.html',id:''},'')}catch{}
-  navigate('index.html')
- }catch(err){
-  closeView()
-  notice.textContent=err.message==='network'?'文件未加载完整，请检查网络后重新输入访问码。':plain?'文件加载失败，请尝试使用最新版浏览器。':'请确认投递链接和 6 位访问码是否正确。'
-  field.focus()
- }finally{
-  plain?.fill(0)
-  button.textContent='打开作品集'
-  button.disabled=!invitation()
+  await ensure(s,file)
+  if(active!==s||routeId!==serial)return
+  if(push)try{history.pushState({file,id},'')}catch{}
+  if(view&&current===file){note('');scrollToItem(id);return}
+  const html=markup(s,file)
+  const frame=document.createElement('iframe')
+  frame.setAttribute('title','个人作品集')
+  frame.referrerPolicy='no-referrer'
+  frame.addEventListener('load',()=>{
+   if(active!==s||view!==frame)return
+   const d=frame.contentDocument
+   wirePage(s,frame,d,file)
+   if(id)scrollToItem(id)
+   frame.focus({preventScroll:true})
+  },{once:true})
+  frame.srcdoc=html
+  const old=view
+  observer?.disconnect();observer=null
+  current=file;view=frame
+  if(old)old.replaceWith(frame)
+  else document.body.append(frame)
+  gate.hidden=true
+  note('')
+ }catch(e){
+  if(!view)throw e
+  if(active===s&&serial===routeId)status?.fail(()=>navigate(file,id,push))
  }
-})
+}
+function wirePage(s,frame,d,file){
+ const live=()=>active===s&&frame===view
+ const listed=q=>[...d.querySelectorAll(q)]
+ function hydrate(){
+  for(const a of listed('a[data-fhref]')){
+   const url=s.urls.get(a.dataset.fhref)
+   if(url){
+    const img=a.querySelector('img[data-fsrc]')
+    if(img&&img.dataset.fsrc===a.dataset.fhref)assign(img,'fsrc',a.dataset.fhref)
+    a.href=url;a.removeAttribute('data-fhref')
+   }
+  }
+ }
+ function assign(el,key,name){
+  if(!live())return
+  const url=s.urls.get(name)
+  if(!url)return
+  if(key==='fsrc'){el.loading='eager';el.src=url}
+  else el.poster=url
+  delete el.dataset[key]
+ }
+ async function paint(el){
+  const key=el.dataset.fsrc?'fsrc':'fposter',name=el.dataset[key]
+  if(!name||!live())return
+  try{
+   await ensure(s,name)
+   if(!live())return
+   assign(el,key,name);hydrate()
+  }catch{
+   if(live())note('有图片未加载完成。',()=>{note('');paint(el)})
+  }
+ }
+ const targets=listed('img[data-fsrc],video[data-fposter]')
+ if(frame.contentWindow.IntersectionObserver){
+  observer=new frame.contentWindow.IntersectionObserver((entries,obs)=>{
+   for(const entry of entries)if(entry.isIntersecting){obs.unobserve(entry.target);paint(entry.target)}
+  },{rootMargin:'120px 0px'})
+  for(const el of targets)observer.observe(el)
+ }else{
+  const scan=()=>{for(const el of targets){const r=el.getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<frame.clientHeight+120)paint(el)}}
+  frame.contentWindow.addEventListener('scroll',scan,{passive:true})
+  d.addEventListener('click',()=>requestAnimationFrame(scan))
+  scan()
+ }
+ function stop(ev){ev.preventDefault();ev.stopImmediatePropagation()}
+ async function openInPage(a,name){
+  const task=busy('正在打开图片…')
+  try{
+   await ensure(s,name)
+   if(!live())return
+   hydrate()
+   const img=a.querySelector('img[data-fsrc]')
+   if(img)assign(img,'fsrc',name)
+   task.done();a.click()
+  }catch{if(live())task.fail(()=>openInPage(a,name))}
+ }
+ function manual(url,download){
+  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener'
+  if(download!==null)a.download=download
+  document.body.append(a);a.click();a.remove()
+ }
+ async function openFile(a,name){
+  const download=a.getAttribute('download')
+  let tab=null,caption
+  const task=busy('正在加载文件…')
+  if(download===null){
+   try{
+    tab=window.open('about:blank','_blank')
+    if(tab){
+     tab.opener=null
+     tab.document.title='正在打开文件…'
+     caption=tab.document.createElement('p')
+     caption.style.cssText='font:16px system-ui;color:#123047;text-align:center;padding-top:35vh'
+     caption.textContent='正在加载文件…'
+     tab.document.body.append(caption)
+    }
+   }catch{}
+  }
+  try{
+   await ensure(s,name,p=>{if(caption)caption.textContent='正在加载文件 '+Math.round(p*100)+'%'})
+   if(!live()){tab?.close();return}
+   const url=s.urls.get(name)
+   hydrate();task.done()
+   if(download!==null)manual(url,download)
+   else if(tab){if(!tab.closed)tab.location.replace(url)}
+   else{
+    const id=note('文件已就绪。',()=>{note('');manual(url,null)})
+    if(id===activity)again.textContent='打开文件'
+   }
+  }catch{
+   try{tab?.close()}catch{}
+   if(live())task.fail(()=>openFile(a,name))
+  }
+ }
+ const movie=d.querySelector('video[data-fsrc]')
+ let requested=null,loading=false,overlay
+ async function startVideo(chapter){
+  requested=chapter
+  if(loading)return
+  loading=true
+  const task=busy('正在加载视频…')
+  try{
+   const name=movie.dataset.fsrc
+   await ensure(s,name)
+   if(!live())return
+   movie.src=s.urls.get(name);delete movie.dataset.fsrc
+   overlay.remove();movie.load();task.done()
+   if(requested)requested.click()
+   else movie.play().catch(()=>{if(live()){movie.focus();note('视频已就绪，请点播放。',null,4000)}})
+  }catch{if(live())task.fail(()=>startVideo(requested))}
+  finally{loading=false}
+ }
+ if(movie){
+  const box=d.createElement('div')
+  box.style.position='relative'
+  movie.before(box);box.append(movie)
+  overlay=d.createElement('button')
+  overlay.type='button';overlay.setAttribute('aria-label','播放开场讲解')
+  overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;cursor:pointer'
+  overlay.onclick=()=>startVideo(null)
+  box.append(overlay)
+ }
+ d.addEventListener('click',ev=>{
+  const chapter=ev.target.closest('[data-seek]')
+  if(chapter&&movie?.dataset.fsrc){stop(ev);movie.scrollIntoView({block:'center'});startVideo(chapter);return}
+  const a=ev.target.closest('a')
+  if(!a)return
+  if(a.hasAttribute('data-route')){
+   ev.preventDefault()
+   const [next,anchor]=a.dataset.route.split('#')
+   navigate(next||file,anchor||'',true);return
+  }
+  const name=a.dataset.fhref
+  if(!name)return
+  const inline=a.matches('.essay,.excerpts section a')&&!ev.ctrlKey&&!ev.metaKey&&!ev.shiftKey&&!ev.altKey
+  stop(ev)
+  if(inline)openInPage(a,name)
+  else openFile(a,name)
+ },true)
+}
+init()
+
+
 </script>
 </body></html>
