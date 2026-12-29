@@ -44,7 +44,7 @@ iframe{display:block;border:0;position:fixed;inset:0;width:100%;height:100%;back
 <div class="eyebrow"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" aria-hidden="true"><rect x="4.5" y="10" width="15" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg>作品集访问</div>
 <h1 lang="en">Portfolio</h1>
 <label for="secret">作品集访问码</label>
-<div class="field"><input type="password" id="secret" placeholder="粘贴或输入访问码" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="characters" maxlength="80" required aria-describedby="notice"><button id="reveal" type="button" aria-pressed="false">显示</button></div>
+<div class="field"><input type="password" id="secret" placeholder="输入 12 位访问码，不区分大小写" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="characters" enterkeyhint="go" maxlength="80" required aria-describedby="notice"><button id="reveal" type="button" aria-pressed="false">显示</button></div>
 <progress id="progress" aria-label="加载加密作品集" hidden value="0" max="1"></progress>
 <p id="notice" role="status" aria-live="polite"></p>
 <button id="unlock" type="submit">打开作品集</button>
@@ -66,7 +66,7 @@ function showKey(on){
  reveal.setAttribute('aria-pressed',String(on))
 }
 reveal.onclick=()=>showKey(field.type==='password')
-const packs=[["pack-816e80a09bad74bb.bin",1048576],["pack-75abec9bf7133522.bin",1048576],["pack-b73b35fe594257e1.bin",1048576],["pack-0fae882b5ec6ebc7.bin",1048576],["pack-0a195bef74078f09.bin",1048576],["pack-6e5d72b4bf1d9e29.bin",1048576],["pack-21c7ad369d3f0c0d.bin",1048576],["pack-eaed60cbcc9b209d.bin",1048576],["pack-ae1f9bc41027d0f6.bin",1048576],["pack-0a34b1ba9c51dab2.bin",1048576],["pack-f882744930ebedb7.bin",1048576],["pack-23f782ebf374899c.bin",1048576],["pack-5bc1e7f222a56313.bin",1048576],["pack-3e2966d679bec422.bin",1048576],["pack-74e56974c4f5ebcb.bin",1048576],["pack-813436a4d51d9e80.bin",1048576],["pack-bf823ac277ebf239.bin",1048576],["pack-99b4e1a70cecfba2.bin",1048576],["pack-2133116345b5034b.bin",1048576],["pack-65638686ff4f494b.bin",1048576],["pack-65acbf53338cea8c.bin",1048576],["pack-179283259027a966.bin",1048576],["pack-54162ab841319adf.bin",1048576],["pack-269d219cfbbf00f4.bin",1048576],["pack-ea6ae9a0bba55e17.bin",1048576],["pack-cab9702ce869959a.bin",156198]]
+const packs=[["pack-965fd734da26325b.bin",1048576],["pack-cd27c0df674da2ff.bin",1048576],["pack-e5285e13eb78eca9.bin",1048576],["pack-e5ba1ca103056ce4.bin",1048576],["pack-4021d69467556623.bin",1048576],["pack-5793e334c087f1e4.bin",1048576],["pack-4f89fb6e4373d1e0.bin",1048576],["pack-c443934b8edab5ef.bin",1048576],["pack-45d5dde313a6b94a.bin",1048576],["pack-b891a1b8a2641ced.bin",1048576],["pack-d15fc18066965ae3.bin",1048576],["pack-70ae0130f6e11efc.bin",1048576],["pack-f2a3e267af6edb6b.bin",1048576],["pack-2a7342dbab97daa2.bin",1048576],["pack-94d2a63fbd618c91.bin",1048576],["pack-d945e87b6a71dfd3.bin",1048576],["pack-6a499d06605e4165.bin",1048576],["pack-6fe7c444a3adb79d.bin",1048576],["pack-2a2889707ebc2913.bin",1048576],["pack-7f33a35196da3cc6.bin",1048576],["pack-9d4fc7b57bd18097.bin",1048576],["pack-23be79a88ae9343a.bin",1048576],["pack-beaa975357ac0193.bin",1048576],["pack-24bb35a31c98de0c.bin",1048576],["pack-a9dab6878afbdbd0.bin",1048576],["pack-afb3fb3db02fa4e9.bin",156198]]
 const bytesTotal=26370598
 const progress=byId("progress")
 let complete, pending=new Map(), lockVersion=0
@@ -101,7 +101,7 @@ async function loadPacks(){
  for(const [name,n] of packs){out.set(pending.get(name),offset);offset+=n}
  pending.clear()
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",out)),b=>b.toString(16).padStart(2,"0")).join("")
- if(hash!=="bc0742502b4b50f1f9b73ac1e67361a85408425720013528ca694e6e40050166")throw Error("network")
+ if(hash!=="975d21bd619a4a3719b2f91cbb11efea2330946c8e36fd8d16d980c3b10d9e92")throw Error("network")
  complete=out;return complete
 }
 const mime={jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',webp:'image/webp',pdf:'application/pdf',mp4:'video/mp4',woff2:'font/woff2',js:'text/javascript',css:'text/css',txt:'text/plain'}
@@ -185,8 +185,8 @@ byId('form').addEventListener('submit',async e=>{
   notice.textContent='请用新版 Edge、Chrome 或 Safari 打开此链接。'
   return
  }
- const code=field.value.trim().replace(/[\s-]/g,'').toUpperCase()
- if(!/^[A-Z2-9]{20}$/.test(code)){notice.textContent='请核对访问码，共 20 位，连字符可省略。';return}
+ const code=field.value.normalize('NFKC').replace(/[\s\u200b\u2010-\u2015-]/g,'').toUpperCase()
+ if(!/^[A-Z2-9]{12}$/.test(code)){notice.textContent='请输入 12 位访问码，字母不区分大小写。';return}
  notice.textContent=''
  button.textContent='正在本机解密…'
  button.disabled=true
