@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline' blob:; font-src blob:; img-src data: blob:; media-src blob:; frame-src 'self' about: blob:; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>Portfolio · 作品集</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;color:#123047;font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+body{background:radial-gradient(ellipse at 7% 20%,#fff4d6,transparent 64%),radial-gradient(ellipse at 96% 15%,#d5efff,transparent 65%),linear-gradient(120deg,#fffbf4 12%,#f5faff)}
+[hidden]{display:none!important}
+main{min-height:100%;display:grid;place-items:center;padding:36px 24px}
+form{width:min(100%,27rem);display:grid;gap:0}
+h1,p{margin:0}
+h1{font:italic 500 clamp(4rem,14vw,6.9rem)/1.25 Georgia,"Times New Roman",serif;letter-spacing:-.055em;color:#112f47;position:relative;width:max-content;isolation:isolate;margin:0 0 38px -.025em}
+h1:before{content:"";position:absolute;bottom:18%;left:4%;width:96%;background:#ffe97d;height:.14em;transform:rotate(-3deg);z-index:-1;border-radius:55%}
+h1:after{content:".";color:#3677ac}
+.eyebrow{font-size:.88rem;letter-spacing:.13em;color:#305c7e;display:flex;align-items:center;gap:10px}
+.eyebrow svg{width:19px;height:19px;stroke-width:1.6}
+label{font-weight:600;font-size:1.05rem;line-height:1.7}
+.field{background:#ffffffb3;border:1px solid #8096a6;border-radius:9px;display:flex;gap:8px;align-items:center;height:58px;margin-top:10px}
+.field:focus-within{outline:3px solid #3179b342;border-color:#145682}
+input,button{color:inherit;appearance:none;border:0;background:transparent;font:inherit}
+input{width:100%;min-width:0;letter-spacing:.04em;padding-left:16px;outline:none;height:100%;font-family:Consolas,"Courier New",monospace}
+input::placeholder{color:#657785;letter-spacing:0;font:1rem Arial,"Microsoft YaHei",sans-serif}
+button{cursor:pointer;white-space:nowrap}
+button[type=button]{color:#1c5886;padding:13px 16px 13px 8px;font-size:.93rem}
+button[type=submit]{width:100%;min-height:55px;background:#143954;color:white;border-radius:32px;font-weight:500;letter-spacing:.07em}
+button[type=submit]:hover{background:#21577a}
+button:focus-visible{outline:3px solid #367cae;outline-offset:3px}
+button:disabled{cursor:wait;opacity:.8}
+progress{accent-color:#2e6494;height:7px;width:100%;margin-top:12px}progress:not([hidden])+#notice{min-height:21px}#notice{line-height:1.65;color:#90381b;min-height:2.5rem;font-size:.91rem;padding:6px 0}
+.hint{font-size:.9rem;color:#385970;text-align:center;margin-top:20px;line-height:1.9}
+iframe{display:block;border:0;position:fixed;inset:0;width:100%;height:100%;background:white}
+@media(max-height:520px){h1{font-size:3.6rem;margin-bottom:15px}main{padding:18px}}
+</style>
+</head>
+<body>
+<main id="gate">
+<form id="form" autocomplete="off">
+<div class="eyebrow"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" aria-hidden="true"><rect x="4.5" y="10" width="15" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg>作品集访问</div>
+<h1 lang="en">Portfolio</h1>
+<label for="secret">作品集访问码</label>
+<div class="field"><input type="password" id="secret" placeholder="粘贴或输入访问码" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="characters" maxlength="80" required aria-describedby="notice"><button id="reveal" type="button" aria-pressed="false">显示</button></div>
+<progress id="progress" aria-label="加载加密作品集" hidden value="0" max="1"></progress>
+<p id="notice" role="status" aria-live="polite"></p>
+<button id="unlock" type="submit">打开作品集</button>
+<p class="hint">访问码只在你的浏览器内使用。<br>刷新或关闭此页即可重新锁定。</p>
+</form>
+</main>
+<noscript>请用已启用 JavaScript 的浏览器打开此文件。</noscript>
+
+<script>
+'use strict';
+const byId=id=>document.getElementById(id)
+const field=byId('secret'),button=byId('unlock'),notice=byId('notice'),gate=byId('gate'),reveal=byId('reveal')
+const encode=new TextEncoder(),decode=new TextDecoder()
+const pages=new Map(),urls=new Map()
+let view=null,current=''
+function showKey(on){
+ field.type=on?'text':'password'
+ reveal.textContent=on?'隐藏':'显示'
+ reveal.setAttribute('aria-pressed',String(on))
+}
+reveal.onclick=()=>showKey(field.type==='password')
+const packs=[["pack-816e80a09bad74bb.bin",1048576],["pack-75abec9bf7133522.bin",1048576],["pack-b73b35fe594257e1.bin",1048576],["pack-0fae882b5ec6ebc7.bin",1048576],["pack-0a195bef74078f09.bin",1048576],["pack-6e5d72b4bf1d9e29.bin",1048576],["pack-21c7ad369d3f0c0d.bin",1048576],["pack-eaed60cbcc9b209d.bin",1048576],["pack-ae1f9bc41027d0f6.bin",1048576],["pack-0a34b1ba9c51dab2.bin",1048576],["pack-f882744930ebedb7.bin",1048576],["pack-23f782ebf374899c.bin",1048576],["pack-5bc1e7f222a56313.bin",1048576],["pack-3e2966d679bec422.bin",1048576],["pack-74e56974c4f5ebcb.bin",1048576],["pack-813436a4d51d9e80.bin",1048576],["pack-bf823ac277ebf239.bin",1048576],["pack-99b4e1a70cecfba2.bin",1048576],["pack-2133116345b5034b.bin",1048576],["pack-65638686ff4f494b.bin",1048576],["pack-65acbf53338cea8c.bin",1048576],["pack-179283259027a966.bin",1048576],["pack-54162ab841319adf.bin",1048576],["pack-269d219cfbbf00f4.bin",1048576],["pack-ea6ae9a0bba55e17.bin",1048576],["pack-cab9702ce869959a.bin",156198]]
+const bytesTotal=26370598
+const progress=byId("progress")
+let complete, pending=new Map(), lockVersion=0
+async function loadPacks(){
+ if(complete)return complete
+ let i=0,ready=0,networkError=false
+ function report(){progress.value=ready/bytesTotal;button.textContent="正在加载作品集 "+Math.floor(progress.value*100)+"%"}
+ progress.hidden=false;report()
+ async function worker(){
+  while(i<packs.length&&!networkError){
+   const [url,n]=packs[i++]
+   if(!pending.has(url)){
+    for(let attempt=0;attempt<3;attempt++){
+     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),28000)
+     try{
+      const r=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",signal:controller.signal,cache:attempt?"reload":"default"})
+      if(!r.ok)throw Error("network")
+      const b=new Uint8Array(await r.arrayBuffer())
+      if(b.length!==n)throw Error("incomplete")
+      pending.set(url,b);break
+     }catch(e){if(attempt===2){networkError=true;return}}finally{clearTimeout(timer)}
+     await new Promise(resolve=>setTimeout(resolve,500*(1+attempt)))
+    }
+   }
+   ready+=n;report()
+  }
+ }
+ await Promise.all([worker(),worker(),worker(),worker()])
+ progress.hidden=true
+ if(networkError)throw Error("network")
+ const out=new Uint8Array(bytesTotal);let offset=0
+ for(const [name,n] of packs){out.set(pending.get(name),offset);offset+=n}
+ pending.clear()
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",out)),b=>b.toString(16).padStart(2,"0")).join("")
+ if(hash!=="bc0742502b4b50f1f9b73ac1e67361a85408425720013528ca694e6e40050166")throw Error("network")
+ complete=out;return complete
+}
+const mime={jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',webp:'image/webp',pdf:'application/pdf',mp4:'video/mp4',woff2:'font/woff2',js:'text/javascript',css:'text/css',txt:'text/plain'}
+function resource(name,bytes){
+ const kind=mime[name.split('.').pop()]
+ if(!kind)throw Error('file')
+ urls.set(name,URL.createObjectURL(new Blob([bytes],{type:kind})))
+}
+function readAll(raw){
+ const sz=new DataView(raw.buffer).getUint32(0)
+ let i=4+sz,css
+ const meta=JSON.parse(decode.decode(raw.subarray(4,i)))
+ for(const [name,n] of meta){
+  const bytes=raw.subarray(i,i+n)
+  i+=n
+  if(name.endsWith('.html'))pages.set(name,decode.decode(bytes))
+  else if(name==='style.css')css=decode.decode(bytes)
+  else resource(name,bytes)
+ }
+ if(i!==raw.length||!pages.has('index.html'))throw Error('incomplete')
+ resource('style.css',css.replace(/url\((assets\/[^)]+)\)/g,(_,f)=>'url('+urls.get(f)+')'))
+}
+function scrollToItem(id){
+ const doc=view?.contentDocument
+ if(!doc)return
+ const target=id?doc.getElementById(id):null
+ if(target&&id!=='home')target.scrollIntoView()
+ else view.contentWindow.scrollTo(0,0)
+}
+function navigate(file,id='',push=false){
+ if(!pages.has(file))return
+ const same=view&&file===current
+ if(push)try{history.pushState({file,id},'')}catch{}
+ if(same){scrollToItem(id);return}
+ current=file
+ const html=pages.get(file).replace(/\b(src|poster|href)="([^"]+)"/g,(tag,att,v)=>{
+  if(urls.has(v))return att+'="'+urls.get(v)+'"'
+  const [next,at]=v.split('#')
+  if(att==='href'&&(pages.has(next)||v.startsWith('#')))return 'href="#'+(at||'home')+'" data-local-route="'+v+'"'
+  return tag
+ })
+ const frame=document.createElement('iframe')
+ frame.setAttribute('title','个人作品集')
+ frame.referrerPolicy='no-referrer'
+ frame.addEventListener('load',()=>{
+  if(view!==frame)return
+  const doc=frame.contentDocument
+  doc.addEventListener('click',ev=>{
+   const a=ev.target.closest('a[data-local-route]')
+   if(!a||ev.defaultPrevented)return
+   ev.preventDefault()
+   const [name,anchor]=a.dataset.localRoute.split('#')
+   navigate(name||file,anchor||'',true)
+  })
+  if(id)scrollToItem(id)
+  frame.focus({preventScroll:true})
+ },{once:true})
+ frame.srcdoc=html
+ const old=view
+ view=frame
+ if(old)old.replaceWith(frame)
+ else document.body.append(frame)
+ gate.hidden=true
+}
+function closeView(){
+ field.value=''
+ showKey(false)
+ if(view)view.remove()
+ view=null;current=''
+ for(const u of urls.values())URL.revokeObjectURL(u)
+ pages.clear();urls.clear()
+ gate.hidden=false
+}
+window.addEventListener('pagehide',()=>{lockVersion++;closeView()})
+window.addEventListener('pageshow',e=>{if(e.persisted)closeView()})
+window.addEventListener('popstate',e=>{if(view)navigate(e.state?.file||'index.html',e.state?.id||'')})
+byId('form').addEventListener('submit',async e=>{
+ e.preventDefault()
+ if(button.disabled)return
+ if(!window.crypto?.subtle){
+  notice.textContent='请用新版 Edge、Chrome 或 Safari 打开此链接。'
+  return
+ }
+ const code=field.value.trim().replace(/[\s-]/g,'').toUpperCase()
+ if(!/^[A-Z2-9]{20}$/.test(code)){notice.textContent='请核对访问码，共 20 位，连字符可省略。';return}
+ notice.textContent=''
+ button.textContent='正在本机解密…'
+ button.disabled=true
+ showKey(false)
+ field.value=''
+ let plain
+ const version=lockVersion
+ try{
+  const packed=await loadPacks()
+  if(version!==lockVersion)return
+  button.textContent='正在本机解密…'
+  const base=await crypto.subtle.importKey('raw',encode.encode(code),'PBKDF2',false,['deriveKey'])
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:packed.subarray(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])
+  plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:packed.subarray(16,28),tagLength:128},key,packed.subarray(28)))
+  if(version!==lockVersion)return
+  readAll(plain)
+  try{history.replaceState({file:'index.html',id:''},'')}catch{}
+  navigate('index.html')
+ }catch(err){
+  closeView()
+  notice.textContent=err.message==='network'?'文件未加载完整，请检查网络后重新输入访问码。':plain?'文件加载失败，请尝试使用最新版浏览器。':'访问码不正确，请核对后重试。'
+  field.focus()
+ }finally{
+  plain?.fill(0)
+  button.textContent='打开作品集'
+  button.disabled=false
+ }
+})
+</script>
+</body></html>
