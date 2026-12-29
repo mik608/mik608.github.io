@@ -31,7 +31,7 @@ button[type=button]{color:#1c5886;padding:13px 16px 13px 8px;font-size:.93rem}
 button[type=submit]{width:100%;min-height:55px;background:#143954;color:white;border-radius:32px;font-weight:500;letter-spacing:.07em}
 button[type=submit]:hover{background:#21577a}
 button:focus-visible{outline:3px solid #367cae;outline-offset:3px}
-button:disabled{cursor:wait;opacity:.8}
+button:disabled{cursor:default;opacity:.65}
 progress{accent-color:#2e6494;height:7px;width:100%;margin-top:12px}progress:not([hidden])+#notice{min-height:21px}#notice{line-height:1.65;color:#90381b;min-height:2.5rem;font-size:.91rem;padding:6px 0}
 .hint{font-size:.9rem;color:#385970;text-align:center;margin-top:20px;line-height:1.9}
 iframe{display:block;border:0;position:fixed;inset:0;width:100%;height:100%;background:white}
@@ -44,7 +44,7 @@ iframe{display:block;border:0;position:fixed;inset:0;width:100%;height:100%;back
 <div class="eyebrow"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" aria-hidden="true"><rect x="4.5" y="10" width="15" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg>作品集访问</div>
 <h1 lang="en">Portfolio</h1>
 <label for="secret">作品集访问码</label>
-<div class="field"><input type="password" id="secret" placeholder="输入 12 位访问码，不区分大小写" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="characters" enterkeyhint="go" maxlength="80" required aria-describedby="notice"><button id="reveal" type="button" aria-pressed="false">显示</button></div>
+<div class="field"><input type="password" id="secret" placeholder="请输入 6 位数字访问码" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" inputmode="numeric" enterkeyhint="go" maxlength="80" required aria-describedby="notice"><button id="reveal" type="button" aria-pressed="false">显示</button></div>
 <progress id="progress" aria-label="加载加密作品集" hidden value="0" max="1"></progress>
 <p id="notice" role="status" aria-live="polite"></p>
 <button id="unlock" type="submit">打开作品集</button>
@@ -66,7 +66,7 @@ function showKey(on){
  reveal.setAttribute('aria-pressed',String(on))
 }
 reveal.onclick=()=>showKey(field.type==='password')
-const packs=[["pack-965fd734da26325b.bin",1048576],["pack-cd27c0df674da2ff.bin",1048576],["pack-e5285e13eb78eca9.bin",1048576],["pack-e5ba1ca103056ce4.bin",1048576],["pack-4021d69467556623.bin",1048576],["pack-5793e334c087f1e4.bin",1048576],["pack-4f89fb6e4373d1e0.bin",1048576],["pack-c443934b8edab5ef.bin",1048576],["pack-45d5dde313a6b94a.bin",1048576],["pack-b891a1b8a2641ced.bin",1048576],["pack-d15fc18066965ae3.bin",1048576],["pack-70ae0130f6e11efc.bin",1048576],["pack-f2a3e267af6edb6b.bin",1048576],["pack-2a7342dbab97daa2.bin",1048576],["pack-94d2a63fbd618c91.bin",1048576],["pack-d945e87b6a71dfd3.bin",1048576],["pack-6a499d06605e4165.bin",1048576],["pack-6fe7c444a3adb79d.bin",1048576],["pack-2a2889707ebc2913.bin",1048576],["pack-7f33a35196da3cc6.bin",1048576],["pack-9d4fc7b57bd18097.bin",1048576],["pack-23be79a88ae9343a.bin",1048576],["pack-beaa975357ac0193.bin",1048576],["pack-24bb35a31c98de0c.bin",1048576],["pack-a9dab6878afbdbd0.bin",1048576],["pack-afb3fb3db02fa4e9.bin",156198]]
+const packs=[["pack-3ee3aed32a2b14bd.bin",1048576],["pack-d41a310a8afa7d48.bin",1048576],["pack-517e5b6688998634.bin",1048576],["pack-fbf07a3681a54ebc.bin",1048576],["pack-3ac0772878ce418c.bin",1048576],["pack-72db32e626990cc7.bin",1048576],["pack-11d785bb47e23673.bin",1048576],["pack-e39d344dc6bccfae.bin",1048576],["pack-4fd7878775cbb6a2.bin",1048576],["pack-cba8a4f2b386b7d7.bin",1048576],["pack-4266ea634fb803e2.bin",1048576],["pack-bfd1241ffecd3f39.bin",1048576],["pack-4dd701c36a772bca.bin",1048576],["pack-265ac557db3b9d72.bin",1048576],["pack-1f95d83fee032f1a.bin",1048576],["pack-8272eea4ba0a8895.bin",1048576],["pack-b42b09f6ed55398b.bin",1048576],["pack-dce553f9f80f657b.bin",1048576],["pack-d9c1bd90fd3f9dd9.bin",1048576],["pack-d9b526f495238a63.bin",1048576],["pack-369296484fcdcd74.bin",1048576],["pack-77d8f1745068875a.bin",1048576],["pack-8bb28ad58402960b.bin",1048576],["pack-e6bdb1ce60425f89.bin",1048576],["pack-2e7a73f17c5e423b.bin",1048576],["pack-69a3b4e164cae14b.bin",156198]]
 const bytesTotal=26370598
 const progress=byId("progress")
 let complete, pending=new Map(), lockVersion=0
@@ -101,7 +101,7 @@ async function loadPacks(){
  for(const [name,n] of packs){out.set(pending.get(name),offset);offset+=n}
  pending.clear()
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",out)),b=>b.toString(16).padStart(2,"0")).join("")
- if(hash!=="975d21bd619a4a3719b2f91cbb11efea2330946c8e36fd8d16d980c3b10d9e92")throw Error("network")
+ if(hash!=="b6927698401cd5fd7033649bcd2a57cc87efbd220f7c575e9e72622beaee4c08")throw Error("network")
  complete=out;return complete
 }
 const mime={jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',webp:'image/webp',pdf:'application/pdf',mp4:'video/mp4',woff2:'font/woff2',js:'text/javascript',css:'text/css',txt:'text/plain'}
@@ -178,6 +178,17 @@ function closeView(){
 window.addEventListener('pagehide',()=>{lockVersion++;closeView()})
 window.addEventListener('pageshow',e=>{if(e.persisted)closeView()})
 window.addEventListener('popstate',e=>{if(view)navigate(e.state?.file||'index.html',e.state?.id||'')})
+function invitation(){
+ const token=location.hash.slice(1)
+ return /^[A-Za-z0-9]{24}$/.test(token)?token:''
+}
+function showInvitation(){
+ const missing=!invitation()
+ field.disabled=missing;reveal.disabled=missing;button.disabled=missing
+ notice.textContent=missing?'链接不完整。请复制包含 # 和后续字符的完整投递链接，在浏览器中打开。':''
+}
+window.addEventListener('hashchange',()=>{lockVersion++;closeView();showInvitation()})
+showInvitation()
 byId('form').addEventListener('submit',async e=>{
  e.preventDefault()
  if(button.disabled)return
@@ -185,8 +196,10 @@ byId('form').addEventListener('submit',async e=>{
   notice.textContent='请用新版 Edge、Chrome 或 Safari 打开此链接。'
   return
  }
+ const ticket=invitation()
+ if(!ticket){showInvitation();return}
  const code=field.value.normalize('NFKC').replace(/[\s\u200b\u2010-\u2015-]/g,'').toUpperCase()
- if(!/^[A-Z2-9]{12}$/.test(code)){notice.textContent='请输入 12 位访问码，字母不区分大小写。';return}
+ if(!/^[0-9]{6}$/.test(code)){notice.textContent='请输入 6 位数字访问码。';return}
  notice.textContent=''
  button.textContent='正在本机解密…'
  button.disabled=true
@@ -198,7 +211,7 @@ byId('form').addEventListener('submit',async e=>{
   const packed=await loadPacks()
   if(version!==lockVersion)return
   button.textContent='正在本机解密…'
-  const base=await crypto.subtle.importKey('raw',encode.encode(code),'PBKDF2',false,['deriveKey'])
+  const base=await crypto.subtle.importKey('raw',encode.encode(ticket+':'+code),'PBKDF2',false,['deriveKey'])
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:packed.subarray(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])
   plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:packed.subarray(16,28),tagLength:128},key,packed.subarray(28)))
   if(version!==lockVersion)return
@@ -207,12 +220,12 @@ byId('form').addEventListener('submit',async e=>{
   navigate('index.html')
  }catch(err){
   closeView()
-  notice.textContent=err.message==='network'?'文件未加载完整，请检查网络后重新输入访问码。':plain?'文件加载失败，请尝试使用最新版浏览器。':'访问码不正确，请核对后重试。'
+  notice.textContent=err.message==='network'?'文件未加载完整，请检查网络后重新输入访问码。':plain?'文件加载失败，请尝试使用最新版浏览器。':'请确认投递链接和 6 位访问码是否正确。'
   field.focus()
  }finally{
   plain?.fill(0)
   button.textContent='打开作品集'
-  button.disabled=false
+  button.disabled=!invitation()
  }
 })
 </script>
