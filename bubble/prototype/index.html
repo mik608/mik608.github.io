@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="bubble">
+<title>bubble · YU 和我的 2026</title>
+<link rel="apple-touch-icon" href="media/bubble.png">
+<link rel="icon" href="media/bubble.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="desktop">
+    <div class="wordmark"><img alt="" src="media/bubble.png">bubble</div>
+    <button class="explain" data-act="help"><i data-icon="info"></i>体验说明</button>
+  </div>
+  <main id="device" aria-label="bubble 手机交互原型">
+    <b class="hardware" aria-hidden="true"></b>
+    <div id="screen">
+      <div class="status" aria-hidden="true">
+        <strong>9:41</strong><b class="island"></b>
+        <svg width="76" height="15" viewBox="0 0 76 15" fill="currentColor"><rect x="0" y="9" width="3" height="4.5" rx=".8"/><rect x="4.8" y="6.4" width="3" height="7.1" rx=".8"/><rect x="9.6" y="3.9" width="3" height="9.6" rx=".8"/><rect x="14.4" y="1.5" width="3" height="12" rx=".8"/><path d="M23 5Q32-3 41 5L39 7Q32 .8 25 7ZM26 8Q32 2.8 38 8L36 10Q32 6.6 28 10ZM29 11Q32 8.4 35 11L32 14Z"/><rect x="47.5" y="1.7" width="24.2" height="11.7" rx="3.2" stroke="currentColor" opacity=".48" fill="none"/><rect x="49.4" y="3.5" width="20.4" height="8.1" rx="1.8"/><path d="M73.4 5.2Q77 7.6 73.4 10Z"/></svg>
+      </div>
+      <div id="view"></div>
+      <div id="recap" hidden></div>
+      <div id="overlay" hidden></div>
+      <div id="toast" role="status" aria-live="polite"></div>
+      <div class="homebar" aria-hidden="true"></div>
+    </div>
+  </main>
+  <script src="app.js"></script>
+  <script src="memories.js"></script>
+  <script src="entry.js"></script>
+</body>
+</html>
