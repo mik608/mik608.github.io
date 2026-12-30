@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#eadfff"><title>从第 500 天出发 · 陈思婷的 QQ 音乐 Bubble 产品策划</title>
 <meta name="description" content="陈思婷的独立产品提案。从近 500 天的订阅体验出发，重新设计聊天、天数继承与年度听歌回忆。">
-<link rel="icon" href="prototype/media/bubble.png"><link rel="stylesheet" href="case.css?v=2">
+<link rel="icon" href="prototype/media/bubble.png"><link rel="stylesheet" href="case.css?v=3">
 </head>
 <body>
 <header class="mast"><div class="mast-inner">
@@ -15,35 +15,47 @@
 <section id="start" class="hero">
  <div class="wrap cover">
   <div class="intro">
-   <div class="overline"><span></span> QQ 音乐 Bubble　/　产品体验优化提案</div>
-   <h1>从第 <em>500</em> 天出发</h1>
-   <p class="pitch">让聊天更像聊天，<br>也让随手分享的一首歌，有了下文。</p>
+   <div class="overline"><span class="eq" aria-hidden="true"><i style="height:8px"></i><i style="height:17px"></i><i style="height:12px"></i><i style="height:23px"></i><i style="height:14px"></i><i style="height:6px"></i><i style="height:13px"></i><i style="height:19px"></i><i style="height:9px"></i></span>QQ 音乐 Bubble <span></span> 产品策划提案</div>
+   <h1>从第 <em>500<svg class="swash" aria-hidden="true" viewBox="0 0 275 31" fill="none"><path d="M7 24Q96 3 263 10Q143 10 58 24" stroke="#ffe481" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 27Q137 -3 270 8" stroke="#fbda5a" stroke-width="2"/></svg></em> 天出发</h1>
+   <p class="pitch">他在聊天里分享的那首歌，<br>后来，你听了多少遍？</p>
    <div class="byline"><strong>陈思婷</strong><span></span>东莞理工学院 · 经济与金融 · 2029 届</div>
    <div class="hero-buttons"><button class="launch " data-go="chat"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18.5h4"/></svg>打开交互原型</button><a class="read" href="#insight"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 6c-3-2-6-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-4-1-7 0-10 2Zm0 0v15"/></svg>阅读方案</a></div>
-   <p class="cred">个人概念作品　 /　 产品策划、交互设计与 AI 辅助开发</p>
+   <p class="cred">个人概念作品　·　产品策划、交互设计与 AI 辅助开发</p>
   </div>
   <div class="feature">
    <div class="halo"></div>
+   <div class="orbit" aria-hidden="true"><svg viewBox="0 0 600 480" fill="none"><path d="M8 322C-42 204 463 -14 568 79C681 180 194 447 71 388C-117 298 375 164 371 258C368 294 310 292 314 259" stroke="#fff" stroke-width="1.6"/><g transform="translate(414 48) scale(1.2)" fill="#fff"><path d="M18 0C19.2 13 22 16.5 36 18C22 19.5 19.2 23 18 36C16.8 23 14 19.5 0 18C14 16.5 16.8 13 18 0Z"/></g></svg></div>
+   <button class="cd" data-go="songs" aria-label="翻开 32 首年度歌单"><span class="cd-face">
+    <svg viewBox="0 0 400 400" aria-hidden="true"><defs><path id="cdWords" d="M200 26a174 174 0 1 1-.01 0"/></defs>
+    <circle cx="200" cy="200" r="192" fill="none" stroke="#fff9"/><circle cx="200" cy="200" r="166" fill="none" stroke="#4b40674a" stroke-width=".7"/>
+    <text fill="#39385f" style="font:600 10px Arial;letter-spacing:3.05px"><textPath href="#cdWords" startOffset="2%">BLUE HOUR LETTERS　✦　BUBBLE　 ·　 YU &amp; ME　 /　 2026　　✦　　MY YEAR IN MUSIC　　　✦　　　BLUE HOUR LETTERS</textPath></text></svg>
+    <span class="hub"></span></span></button>
+   <span class="sparkle-pair"><svg class="shine" aria-hidden="true" viewBox="0 0 56 56" fill="currentColor"><path d="M18 0C19.2 13 22 16.5 36 18C22 19.5 19.2 23 18 36C16.8 23 14 19.5 0 18C14 16.5 16.8 13 18 0Z"/><g transform="translate(33 30) scale(.59)"><path d="M18 0C19.2 13 22 16.5 36 18C22 19.5 19.2 23 18 36C16.8 23 14 19.5 0 18C14 16.5 16.8 13 18 0Z"/></g></svg></span>
    <button class="device floating" data-go="chat" aria-label="体验聊天原型"><span class="glass"><img src="images/chat.webp" alt="聊天原型" width="780" height="1688"></span></button>
-   <button class="single" data-go="album" aria-label="体验年度单曲">
-    <span class="cover-mini"></span><span class="song-info"><small>年度单曲 · 示例</small><b>Blue Hour Letters</b><span>后来，我听了 <strong>127</strong> 遍</span></span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg>
+   <button class="single" data-go="album" aria-label="查看年度单曲 Blue Hour Letters，示例播放 127 遍">
+    <span class="sleeve"><span class="sleeve-top">LUMI COVE <span>✦</span></span><i>Blue Hour<br>Letters</i></span>
+    <span class="song-info"><small>年度单曲 · 示例</small><b>127 遍</b><svg viewBox="0 0 26 26" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h18M14 5l8 8-8 8"/></svg></span>
    </button>
   </div>
  </div>
- <div class="cover-foot"><span>SITING CHEN　 /　 PRODUCT CASE STUDY</span><span>2026</span></div>
+ <div class="cover-foot"><span>SITING CHEN　 /　 PRODUCT CASE STUDY</span><a href="#insight" class="down">向下探索 <svg viewBox="0 0 26 26" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h18M14 5l8 8-8 8"/></svg></a><span>VOL. 01　 —　 2026</span></div>
 </section>
 <section class="insight" id="insight">
  <div class="wrap">
   <div class="eyebrow"><i></i>INSIGHT <span>使用观察</span></div>
-  <h2>换个平台聊天，我在意什么？</h2>
   <div class="observation">
-   <div class="personal"><div class="quote">“</div><p>我在 Lysn 连续订阅 Bubble 快 500 天了，却一直没想过换到 QQ 音乐。</p>
-    <p>收到消息的那一刻，我只想看看他又说了什么。Lysn 给我的感觉，就像打开一个专门跟他聊天的软件。</p>
-    <small>陈思婷　·　个人使用感受</small>
+   <div class="reason">
+    <h2>换个平台，<br>聊天的感觉还在吗？</h2>
+    <p>我在 Lysn 连续订阅 Bubble 快 500 天了。收到消息时，我想做的第一件事，就是看看他又说了什么。</p>
+    <p>QQ 音乐里有太多其他内容。如果从收到通知到退出聊天都能像 Lysn 一样简单，我愿意试着换过去。</p>
+    <div class="method">陈思婷　/　个人使用感受，仍需访谈验证</div>
    </div>
-   <div class="reason"><p>如果 QQ 音乐里的聊天界面再简单一点，我愿意试着换过去。<strong>让我犹豫的，是打开音乐 App 时，太多内容会分散注意力。</strong></p>
-    <p>所以，我想先把收消息、读消息、回复这条路径做简单。决定换平台时，能提前算清订阅天数。到了年末，还能回头看看，他分享的歌里，哪些留在了我的耳机里。</p>
-    <div class="method">观察范围　｜　个人体验与公开资料，仍需访谈验证</div>
+   <div class="personal">
+    <div class="exchange-title">给自己的两个问题</div>
+    <p>为什么一直没换平台？</p>
+    <p>点开一条消息，我只想专心聊天。</p>
+    <p>那 QQ 音乐能多给我什么？</p>
+    <p>我想知道，他分享的那些歌里，<br>有几首成了我的单曲循环。<svg class="shine" aria-hidden="true" viewBox="0 0 56 56" fill="currentColor"><path d="M18 0C19.2 13 22 16.5 36 18C22 19.5 19.2 23 18 36C16.8 23 14 19.5 0 18C14 16.5 16.8 13 18 0Z"/><g transform="translate(33 30) scale(.59)"><path d="M18 0C19.2 13 22 16.5 36 18C22 19.5 19.2 23 18 36C16.8 23 14 19.5 0 18C14 16.5 16.8 13 18 0Z"/></g></svg></p>
    </div>
   </div>
   <div class="comparison">
@@ -51,16 +63,16 @@
     <p>私密留言、回复和纪念日围绕艺人展开。我习惯点开就读，读完就回。</p></div>
    <div><h3>QQ 音乐 Bubble <a class="ref" href="https://www.sina.cn/news/detail/5308660043483373.html" target="_blank" rel="noopener">泡泡说明书</a></h3>
     <p>已有桌面直达、翻译和歌单识别播放。音乐服务还能承接对话之后的听歌体验。</p></div>
-   <div><h3>我的设计选择</h3><p>聊天时收起无关的入口。用户想回顾时，再把艺人分享歌曲的时刻和后来的播放记录放在一起。</p></div>
+   <div><h3>我想先改什么</h3><p>先简化聊天路径，再让用户算清迁移后的天数。到年末，把消息和听歌记录串在一起。</p></div>
   </div>
  </div><div class="pf"><span>QQ 音乐 Bubble　/　个人产品提案</span><b>使用观察</b><span>陈思婷　·　Siting Chen</span></div>
 </section>
 <section id="chat" class="chat">
  <div class="wrap duo">
   <div class="studio">
-   <div class="demo-back"></div>
+   <div class="demo-back"></div><div class="chat-shine"><svg class="shine" aria-hidden="true" viewBox="0 0 56 56" fill="currentColor"><path d="M18 0C19.2 13 22 16.5 36 18C22 19.5 19.2 23 18 36C16.8 23 14 19.5 0 18C14 16.5 16.8 13 18 0Z"/><g transform="translate(33 30) scale(.59)"><path d="M18 0C19.2 13 22 16.5 36 18C22 19.5 19.2 23 18 36C16.8 23 14 19.5 0 18C14 16.5 16.8 13 18 0Z"/></g></svg></div>
    <button class="device demo-display" data-go="chat" aria-label="体验聊天与语境翻译"><span class="glass"><img src="images/chat.webp" alt="聊天与语境翻译" width="780" height="1688"></span></button>
-   <div class="shot-legend">可点击体验　·　虚构对话</div>
+   <div class="shot-legend">点击手机试用　 /　 虚构对话</div>
   </div>
   <div class="explain">
    <div class="eyebrow"><i></i>CONVERSATION <span>沉浸式聊天</span></div>
@@ -79,16 +91,16 @@
 <section id="days" class="days">
  <div class="wrap">
   <div class="eyebrow"><i></i>CONTINUITY <span>跨平台天数继承</span></div>
-  <h2>换到这边，还是第几天？</h2>
-  <p class="lead">在用户决定迁移之前，先把能带走的、需要保留在原平台的，和有疑问的天数讲清楚。</p>
+  <h2>换个平台，今天是第几天？</h2>
+  <p class="lead">拖动滑块，试着把两段订阅接起来。试算结果会同步到原型里的聊天页和年报。</p>
   <div class="day-layout">
    <div class="day-lab">
-    <div class="math-top"><span>同一艺人 · 订阅试算</span><small>模拟规则</small></div>
+    <div class="math-top"><span>Lysn　→　QQ 音乐</span><small>同一艺人 · 模拟规则</small></div>
     <div class="equation"><span><b>490</b>Lysn</span><i>+</i><span><b>12</b>QQ 音乐</span><i>−</i><span class="dup"><b id="dup">4</b>重合天数</span><i>=</i><span class="result"><b id="result">498</b>连续天数</span></div>
     <div class="range-lab"><label for="overlap">两边重合几天？</label><output for="overlap" id="dayread" aria-live="polite">4 天</output></div>
     <input aria-label="模拟重合天数" id="overlap" type="range" min="0" max="12" value="4">
     <div class="range-cap"><span>0 天 · 刚好接上</span><span>12 天 · 全部重合</span></div>
-    <div class="day-foot">假设两段订阅没有中断，按同一时区的自然日去重。<button id="restore">还原示例</button></div>
+    <div class="day-foot">假设两段订阅没有中断，按同一时区的自然日去重。<button id="restore">还原示例</button></div><div class="ticket-bottom" aria-hidden="true"><span>YU　 /　 BUBBLE DAYS</span><i></i></div>
    </div>
    <div class="day-rules">
     <h3>先核对，再确认</h3>
@@ -102,17 +114,23 @@
   </div>
   <p class="source-line">合作背景　 <a href="https://ir-tc.tencentmusic.com/2025-08-12-Tencent-Music-Entertainment-Group-Announces-Second-Quarter-2025-Unaudited-Financial-Results" target="_blank" rel="noopener">腾讯音乐与 DearU 的合作公告</a>　 ·　 <a href="https://www.sina.cn/news/detail/5214129477912515.html" target="_blank" rel="noopener">HMM for bubble 迁移指引</a><span>　 本页为 Lysn 跨端方案设想，需双方支持。</span></p>
  </div><div class="pf"><span>QQ 音乐 Bubble　/　个人产品提案</span><b>天数继承</b><span>陈思婷　·　Siting Chen</span></div>
-</section><section id="year" class="year">
+</section><section id="year" class="year" data-track="0" aria-label="年度回忆"><div class="night-sky" aria-hidden="true"></div>
  <div class="wrap">
   <div class="annual-head"><div><div class="eyebrow"><i></i>YEAR IN REVIEW <span>年度回忆</span></div><h2>一首歌，后来听了 <em>127</em> 遍。</h2></div>
   <button class="launch " data-go="year"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 6c-3-2-6-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-4-1-7 0-10 2Zm0 0v15"/></svg>翻开九屏年报</button></div>
   <p class="lead">6 月 18 日 20:16，YU 发来一张月亮的照片。一分钟后，他分享了《Blue Hour Letters》。年末，我才发现自己听了那么多遍。</p>
-  <div class="annual-show">
+  <div class="track-copy" aria-live="polite"><h3></h3><p></p></div>
+  <div class="track-select" role="group" aria-label="切换年报片段">
+   <button data-step="-1" aria-label="上一张"><svg viewBox="0 0 26 26" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h18M14 5l8 8-8 8"/></svg></button>
+   <span class="track-count"></span>
+   <button data-step="1" aria-label="下一张"><svg viewBox="0 0 26 26" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h18M14 5l8 8-8 8"/></svg></button>
+  </div>
+  <div class="annual-show" aria-label="年度回忆三张预览，左右滑动切换">
    <div><button class="device " data-go="album" aria-label="体验年度单曲"><span class="glass"><img src="images/album.webp" alt="年度单曲" width="780" height="1688"></span></button><div><b>回看分享那天</b><p>点唱片，回到他发来这首歌的那一分钟。</p></div></div>
    <div><button class="device " data-go="songs" aria-label="体验年度歌单"><span class="glass"><img src="images/songs.webp" alt="年度歌单" width="780" height="1688"></span></button><div><b>翻开共同歌单</b><p>32 首里听过 27 首。还能找出没听的 5 首。</p></div></div>
    <div><button class="device " data-go="clock" aria-label="体验听歌时刻"><span class="glass"><img src="images/clock.webp" alt="听歌时刻" width="780" height="1688"></span></button><div><b>找到自己的习惯</b><p>切换时段，看看哪些歌陪你度过了深夜。</p></div></div>
   </div>
-  <p class="annual-note">YU、曲目和播放数据均为虚构示例。原型支持翻页、查看和保存，不连接真实音乐账号。</p>
+  <p class="annual-note">艺人 YU、曲目和听歌数据均为虚构示例，未连接真实账号。</p>
  </div><div class="pf"><span>QQ 音乐 Bubble　/　个人产品提案</span><b>年度回忆</b><span>陈思婷　·　Siting Chen</span></div>
 </section>
 <section id="count" class="measure">
@@ -134,7 +152,7 @@
    <button data-hour="0" aria-pressed="false"><b>12</b><i style="--amount:0.1875"></i><span>清晨</span></button><button data-hour="1" aria-pressed="false"><b>19</b><i style="--amount:0.296875"></i><span>白天</span></button><button data-hour="2" aria-pressed="false"><b>32</b><i style="--amount:0.5"></i><span>傍晚</span></button><button data-hour="3" aria-pressed="true"><b>64</b><i style="--amount:1"></i><span>深夜</span></button>
   </div>
   <div class="hour-result" aria-live="polite"><b id="hourName">深夜 · 21:00–04:59</b><span id="hourText">64 遍，占 50.4%</span></div>
-  <p>统计区间　2026.06.18 20:17 至 12.24 截止</p>
+  <p>2026.06.18 20:17 — 12.24　·　点击柱形查看详情</p>
  </div>
 </div><div class="pf"><span>QQ 音乐 Bubble　/　个人产品提案</span><b>听歌统计</b><span>陈思婷　·　Siting Chen</span></div>
 </section>
@@ -148,7 +166,7 @@
  <div class="share-copy">
   <div class="eyebrow"><i></i>CAMPAIGN <span>社媒内容策划</span></div>
   <h2>你把他的哪首推荐，<br>听成了自己的歌？</h2>
-  <p class="lead">我想用这个问题发起一次年末征集。让粉丝有机会讲自己的听歌故事，也保留只给自己看的选择。</p>
+  <p class="lead">年末发起一次听歌故事征集。喜欢分享的人可以晒出纪念卡，想自己收藏的人也能安静地把它存下来。</p>
   <article class="stages">
    <div><b>预热</b><p><strong>微博 · 话题征集</strong>发起「他推荐后，我一直在听的歌」，邀请粉丝只写歌名和一个听歌场景。</p></div>
    <div><b>上线</b><p><strong>站内 · 私人年报</strong>从聊天顶部进入，末页可以存卡片或回到对话。点「去说晚安」只写入草稿。</p></div>
@@ -187,5 +205,5 @@
  </div>
 </dialog>
 <template id="offline"></template>
-<script src="case.js"></script>
+<script src="case.js?v=3"></script>
 </body></html>
